@@ -1,0 +1,101 @@
+# The 121GW Companion for older Intel Macs: the companion of a release (branch companion of 121GW-Open-Firmware, tag
+# companion-vA.B.C) built for x86_64 on GitHub's Intel Mac runner, with an ad-hoc signature only.  The Developer ID
+# build of the main release turns on the hardened runtime; on these Macs the system's libffi then cannot get executable
+# memory and the program hangs at its start (GitHub issue 45 of 121GW-Open-Firmware).  Without the hardened runtime it
+# starts; macOS asks once before the first start (steps in the disk image's READ ME).
+#
+# A tag vA.B.C here builds companion-vA.B.C and attaches the .dmg and its .sha256 to the release vA.B.C, notes from
+# CHANGELOG.md ("New in A.B.C").  A run started by hand builds the version typed in and keeps the files as an artifact.
+name: Build
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'companion version to build (A.B.C)'
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: macOS x86_64 (unsigned)
+    runs-on: macos-15-intel
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Version
+        run: |
+          set -euo pipefail
+          if [ "${{ github.ref_type }}" = tag ]; then v="${{ github.ref_name }}"; v="${v#v}"; else v="${{ inputs.version }}"; fi
+          echo "$v" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$' || { echo "not a version: $v"; exit 1; }
+          echo "VER=$v" >> "$GITHUB_ENV"
+      - uses: actions/checkout@v7
+        with:
+          path: self
+      - name: Companion source (tag companion-v${{ env.VER }})
+        uses: actions/checkout@v7
+        with:
+          repository: zombu4/121GW-Open-Firmware
+          ref: companion-v${{ env.VER }}
+          path: src
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.15'
+      # the same pinned build tools and libraries as the companion's own release workflow
+      - name: Build tools and libraries
+        working-directory: src
+        run: |
+          set -euo pipefail
+          pkgs=$(sed -n "s/^  PIP_PKGS: //p" .github/workflows/companion.yml)
+          [ -n "$pkgs" ] || { echo "PIP_PKGS not found in companion.yml"; exit 1; }
+          python -m pip install $pkgs
+      - name: Icons and third-party licences
+        working-directory: src
+        run: |
+          python -I packaging/make_icons.py build/icons
+          python -I packaging/third_party.py build/THIRD_PARTY_LICENSES.txt
+      - name: Application bundle
+        working-directory: src
+        run: APP_VERSION="$VER" APP_ICON="$PWD/build/icons/121gw-companion.icns" pyinstaller --noconfirm packaging/companion.spec
+      - name: Ad-hoc signature, no hardened runtime
+        working-directory: src
+        run: |
+          set -euo pipefail
+          app="dist/121GW Companion.app"
+          codesign --force --deep --sign - "$app"
+          codesign --verify --deep --strict "$app"
+          flags=$(codesign -dv "$app" 2>&1 | sed -n 's/.*flags=\(0x[0-9a-f]*\)(\([^)]*\)).*/\2/p')
+          echo "flags: $flags"
+          [ "$flags" = adhoc ] || { echo "expected only the ad-hoc flag, got: $flags"; exit 1; }
+      - name: The bundle answers (page, state, protections)
+        working-directory: src
+        run: |
+          set -euo pipefail
+          "dist/121GW Companion.app/Contents/MacOS/121gw-companion" --no-open --port 8251 > app.log 2>&1 &
+          pid=$!
+          python -I .github/scripts/smoke.py http://127.0.0.1:8251 || { cat app.log; exit 1; }
+          kill "$pid"
+      - name: Disk image and checksum
+        run: |
+          set -euo pipefail
+          dmg="121GW-Companion-$VER-macos-intel-unsigned.dmg"
+          sh self/make_dmg.sh "src/dist/121GW Companion.app" self/LICENSE src/build/THIRD_PARTY_LICENSES.txt "$dmg"
+          python -I src/.github/scripts/sha256sum.py "$dmg" > "$dmg.sha256"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: companion-macos-intel-unsigned
+          path: 121GW-Companion-*
+          if-no-files-found: error
+      - name: Attach to the release
+        if: github.ref_type == 'tag'
+        run: |
+          set -euo pipefail
+          tag="${{ github.ref_name }}"
+          python -I src/.github/scripts/release_notes.py self/.github/release-notes.md self/CHANGELOG.md "$VER" "https://github.com/${{ github.repository }}/blob/main/CHANGELOG.md" "$RUNNER_TEMP/notes.md"
+          gh release view "$tag" >/dev/null 2>&1 || gh release create "$tag" --verify-tag --title "121GW Companion $VER for older Intel Macs" --notes-file "$RUNNER_TEMP/notes.md"
+          gh release upload "$tag" 121GW-Companion-* --clobber
