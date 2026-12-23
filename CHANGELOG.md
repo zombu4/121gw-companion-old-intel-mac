@@ -4,4 +4,6 @@ Each version here is the companion of the same version on the branch `companion`
 [121GW-Open-Firmware](https://github.com/zombu4/121GW-Open-Firmware/blob/companion/CHANGELOG.md), whose changelog lists
 what the program itself brought. Newest first.
 
+New in 1.3.12: the companion 1.3.12, with everything 1.3.9 to 1.3.12 brought (there was no build of 1.3.9, 1.3.10 and 1.3.11 here). Updates report what really happened when an answer goes missing; SD card downloads and the meter settings get through a Bluetooth adapter that loses many blocks; with firmware F-1.33 or newer the companion shows page Ld by itself for each card operation; a packed part of a card file that never unpacks correctly is read unpacked instead of stopping the download; files and updates move faster on a meter whose old Bluetooth module runs our module firmware, whose version the meter page names.
+
 New in 1.3.8: the first build for older Intel Macs (GitHub issue 45 of 121GW-Open-Firmware). The signed Intel build of the main release does not start on a Mac Pro 2013 with macOS 12 Monterey: Apple's hardened runtime, which the Developer ID signature turns on, stops the system's libffi from getting the executable memory Python needs. This build has only an ad-hoc signature and starts; macOS asks once before the first start.
