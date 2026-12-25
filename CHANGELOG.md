@@ -4,6 +4,8 @@ Each version here is the companion of the same version on the branch `companion`
 [121GW-Open-Firmware](https://github.com/zombu4/121GW-Open-Firmware/blob/companion/CHANGELOG.md), whose changelog lists
 what the program itself brought. Newest first.
 
+New in 1.3.14: the companion 1.3.14: the meter setting "Bluetooth at power-on" (off or on) for firmware F-1.54 or newer.
+
 New in 1.3.13: the companion 1.3.13: a Module page for the old revision's BLE112 module with our module firmware (its state, name, transmit power and speed; on a meter with firmware F-1.51 built for the module's debug wires also a new speed, a backup of the module, and an install of our module firmware or of a backup).
 
 New in 1.3.12: the companion 1.3.12, with everything 1.3.9 to 1.3.12 brought (there was no build of 1.3.9, 1.3.10 and 1.3.11 here). Updates report what really happened when an answer goes missing; SD card downloads and the meter settings get through a Bluetooth adapter that loses many blocks; with firmware F-1.33 or newer the companion shows page Ld by itself for each card operation; a packed part of a card file that never unpacks correctly is read unpacked instead of stopping the download; files and updates move faster on a meter whose old Bluetooth module runs our module firmware, whose version the meter page names.
