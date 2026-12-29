@@ -4,6 +4,8 @@ Each version here is the companion of the same version on the branch `companion`
 [121GW-Open-Firmware](https://github.com/zombu4/121GW-Open-Firmware/blob/companion/CHANGELOG.md), whose changelog lists
 what the program itself brought. Newest first.
 
+New in 1.3.15: the companion 1.3.15: the Clock test button on the METER page for firmware F-1.55 or newer (GitHub issue 52), with its notices and the saved clock test log.
+
 New in 1.3.14: the companion 1.3.14: the meter setting "Bluetooth at power-on" (off or on) for firmware F-1.54 or newer.
 
 New in 1.3.13: the companion 1.3.13: a Module page for the old revision's BLE112 module with our module firmware (its state, name, transmit power and speed; on a meter with firmware F-1.51 built for the module's debug wires also a new speed, a backup of the module, and an install of our module firmware or of a backup).
