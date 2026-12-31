@@ -4,6 +4,8 @@ Each version here is the companion of the same version on the branch `companion`
 [121GW-Open-Firmware](https://github.com/zombu4/121GW-Open-Firmware/blob/companion/CHANGELOG.md), whose changelog lists
 what the program itself brought. Newest first.
 
+New in 1.3.18: the companion 1.3.18: in the plain reading styles the colon of the meter's clock stands upright like the digits.
+
 New in 1.3.17: the companion 1.3.17: the setting Reading (Settings > Appearance) draws the reading as the meter's LCD (the default), in a plain font with even spacing, or in that font with a slashed zero (GitHub issue 55).
 
 New in 1.3.16: the companion 1.3.16: the meter setting "Range while logging" (fixed or autorange) for firmware F-1.56 or newer (GitHub issue 53).
